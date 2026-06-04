@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#111111"/>
+<title>Gentanjali — Hair Salon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS & RESET
+═══════════════════════════════════════ */
+:root {
+  --gold:        #C8A951;
+  --gold-lt:     #E2C97E;
+  --gold-dk:     #8B6914;
+  --gold-dim:    rgba(200,169,81,.15);
+  --gold-border: rgba(200,169,81,.3);
+  --ink:         #0E0E0E;
+  --ink-2:       #1C1C1C;
+  --ink-3:       #2A2A2A;
+  --cream:       #FAF6EE;
+  --cream-2:     #F2EBD9;
+  --cream-3:     #E8DCC8;
+  --muted:       #9A9080;
+  --muted-lt:    #C4B9A8;
+  --rose:        #C9837B;
+  --sage:        #7EA886;
+  --sky:         #7A9EC9;
+  --red:         #C95B5B;
+  --card-shadow: 0 2px 20px rgba(14,14,14,.08);
+  --card-shadow-lg: 0 8px 40px rgba(14,14,14,.14);
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+  --header-h: 64px; --nav-h: 72px;
+  --anim: cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:#111; font-family:'Outfit',sans-serif; }
+
+/* ═══════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════ */
+#app {
+  width:100%; max-width:430px; height:100vh;
+  margin:0 auto; background:var(--cream);
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+
+/* Screens */
+.screen {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  background:var(--cream);
+  transform:translateX(100%);
+  transition:transform .35s var(--anim);
+  will-change:transform;
+  overflow:hidden;
+}
+.screen.active   { transform:translateX(0); z-index:10; }
+.screen.leaving  { transform:translateX(-30%); z-index:5; }
+.screen.hidden   { transform:translateX(100%); }
+
+/* Splash is special */
+#s-splash {
+  transform:translateX(0); z-index:99;
+  background: radial-gradient(ellipse 80% 60% at 50% 20%, #2A1A06 0%, #0E0E0E 100%);
+}
+#s-splash.gone { transform:translateX(-100%); pointer-events:none; }
+
+/* ═══════════════════════════════════════
+   SCROLLABLE BODY
+═══════════════════════════════════════ */
+.page-body {
+  flex:1; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--nav-h) + 8px);
+}
+.page-body::-webkit-scrollbar { display:none; }
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.app-header {
+  height:var(--header-h); flex-shrink:0;
+  background:var(--ink); color:var(--gold);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 20px; position:relative; z-index:20;
+}
+.app-header h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px; font-weight:600; letter-spacing:.5px;
+}
+.hdr-btn {
+  width:38px; height:38px; border-radius:50%; border:none;
+  background:rgba(200,169,81,.1); color:var(--gold);
+  font-size:16px; cursor:pointer; display:flex;
+  align-items:center; justify-content:center;
+  transition:background .2s;
+}
+.hdr-btn:hover { background:rgba(200,169,81,.2); }
+
+/* ═══════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════ */
+.bottom-nav {
+  height:var(--nav-h); flex-shrink:0;
+  background:var(--ink); display:flex;
+  border-top:1px solid rgba(200,169,81,.1);
+  position:relative; z-index:20;
+}
+.nav-btn {
+  flex:1; border:none; background:none; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; gap:4px; color:rgba(200,169,81,.35);
+  transition:color .2s; position:relative; padding-bottom:4px;
+}
+.nav-btn i { font-size:20px; transition:transform .2s; }
+.nav-btn span { font-size:9px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; }
+.nav-btn.active { color:var(--gold); }
+.nav-btn.active i { transform:translateY(-2px); }
+.nav-pip {
+  position:absolute; bottom:10px; width:4px; height:4px;
+  border-radius:50%; background:var(--gold);
+  opacity:0; transition:opacity .2s;
+}
+.nav-btn.active .nav-pip { opacity:1; }
+
+/* ═══════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════ */
+#s-splash {
+  align-items:center; justify-content:center;
+  transition:transform .5s var(--anim);
+}
+.splash-inner { text-align:center; padding:2rem; position:relative; z-index:2; }
+
+.splash-logo-ring {
+  width:120px; height:120px; border-radius:50%;
+  border:1px solid rgba(200,169,81,.3);
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 2rem; position:relative;
+  animation:logoSpin 12s linear infinite;
+}
+.splash-logo-ring::before {
+  content:''; position:absolute; inset:6px; border-radius:50%;
+  border:1px solid rgba(200,169,81,.15);
+}
+@keyframes logoSpin {
+  from { box-shadow:0 0 0 0 rgba(200,169,81,.2), 0 0 40px rgba(200,169,81,.05); }
+  50%  { box-shadow:0 0 30px 4px rgba(200,169,81,.25), 0 0 60px rgba(200,169,81,.1); }
+  to   { box-shadow:0 0 0 0 rgba(200,169,81,.2), 0 0 40px rgba(200,169,81,.05); }
+}
+.splash-scissors { font-size:40px; }
+
+.brand-wordmark {
+  font-family:'Cormorant Garamond',serif;
+  color:var(--gold-lt); line-height:1;
+}
+.brand-wordmark .w1 { font-size:42px; font-weight:300; letter-spacing:4px; display:block; }
+.brand-wordmark .w2 { font-size:14px; font-weight:400; letter-spacing:8px; color:rgba(200,169,81,.6); text-transform:uppercase; display:block; margin-top:4px; }
+
+.splash-rule { width:50px; height:1px; background:var(--gold-border); margin:1.8rem auto; }
+
+.splash-tagline {
+  font-size:12px; color:rgba(255,255,255,.35);
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:2.5rem;
+}
+
+.btn-primary {
+  display:block; width:100%; padding:15px 32px;
+  background:linear-gradient(135deg, var(--gold), #A8821F);
+  color:var(--ink); border:none; border-radius:var(--r-xl);
+  font-family:'Outfit',sans-serif; font-size:15px; font-weight:700;
+  letter-spacing:.5px; cursor:pointer; transition:all .25s;
+  box-shadow:0 4px 20px rgba(200,169,81,.3);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(200,169,81,.4); }
+.btn-primary:active { transform:translateY(0); }
+
+.btn-ghost {
+  display:block; width:100%; padding:13px 32px;
+  background:transparent; color:var(--gold);
+  border:1px solid rgba(200,169,81,.4); border-radius:var(--r-xl);
+  font-family:'Outfit',sans-serif; font-size:14px; font-weight:500;
+  cursor:pointer; transition:all .25s; margin-top:12px;
+}
+.btn-ghost:hover { background:rgba(200,169,81,.08); }
+
+/* Floating orbs */
+.orb { position:absolute; border-radius:50%; pointer-events:none; }
+.orb-1 { width:280px; height:280px; background:radial-gradient(circle,rgba(200,169,81,.08),transparent 70%); top:-80px; right:-80px; }
+.orb-2 { width:200px; height:200px; background:radial-gradient(circle,rgba(200,169,81,.06),transparent 70%); bottom:-40px; left:-60px; }
+.orb-3 { width:140px; height:140px; background:radial-gradient(circle,rgba(200,169,81,.05),transparent 70%); top:40%; left:30%; }
+
+/* ═══════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════ */
+.home-hero {
+  background:linear-gradient(160deg, var(--ink) 0%, #261407 60%, var(--ink-2) 100%);
+  padding:22px 20px 26px; position:relative; overflow:hidden;
+}
+.home-hero::after {
+  content:''; position:absolute; top:-60px; right:-60px;
+  width:200px; height:200px; border-radius:50%;
+  background:radial-gradient(circle,rgba(200,169,81,.12),transparent 70%);
+}
+.hero-greeting { font-size:13px; color:rgba(255,255,255,.4); margin-bottom:3px; }
+.hero-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px; font-weight:600; color:#fff; margin-bottom:14px;
+}
+.hero-badges { display:flex; gap:8px; flex-wrap:wrap; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  background:rgba(200,169,81,.12); border:1px solid rgba(200,169,81,.25);
+  color:var(--gold-lt); padding:5px 12px; border-radius:20px;
+  font-size:11px; font-weight:500;
+}
+
+.sec-head {
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px; font-weight:600; color:var(--ink);
+  padding:18px 20px 10px;
+}
+
+/* Quick actions */
+.qa-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; }
+.qa-card {
+  background:#fff; border-radius:var(--r-md); padding:16px;
+  border:1px solid rgba(200,169,81,.15);
+  cursor:pointer; transition:all .25s; position:relative; overflow:hidden;
+  box-shadow:var(--card-shadow);
+}
+.qa-card:hover { transform:translateY(-3px); box-shadow:var(--card-shadow-lg); }
+.qa-card:active { transform:scale(.97); }
+.qa-icon { font-size:26px; margin-bottom:8px; display:block; }
+.qa-title { font-size:13px; font-weight:600; color:var(--ink); margin-bottom:2px; }
+.qa-sub { font-size:11px; color:var(--muted); line-height:1.4; }
+.qa-glow {
+  position:absolute; bottom:-20px; right:-20px;
+  width:70px; height:70px; border-radius:50%; opacity:.15;
+}
+
+/* Upcoming appointment */
+.upcoming-wrap { padding:0 16px; }
+.upcoming-card {
+  background:linear-gradient(135deg, #1A1A1A 0%, #2E1408 100%);
+  border-radius:var(--r-md); padding:16px 18px;
+  border:1px solid rgba(200,169,81,.2);
+}
+.upcoming-lbl { font-size:10px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; font-weight:600; margin-bottom:6px; }
+.upcoming-svc { font-family:'Cormorant Garamond',serif; font-size:18px; color:#fff; font-weight:600; margin-bottom:4px; }
+.upcoming-meta { font-size:12px; color:rgba(255,255,255,.4); display:flex; gap:12px; flex-wrap:wrap; }
+.upcoming-meta span { display:flex; align-items:center; gap:4px; }
+.upcoming-actions { display:flex; gap:8px; margin-top:12px; }
+.upcoming-btn {
+  flex:1; padding:8px; border-radius:20px; font-size:12px; font-weight:600;
+  border:none; cursor:pointer; transition:all .2s; font-family:'Outfit',sans-serif;
+}
+.upcoming-btn.primary { background:var(--gold); color:var(--ink); }
+.upcoming-btn.ghost { background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.15); }
+
+/* Trending strip */
+.trending-strip { padding:0 16px; display:flex; flex-direction:column; gap:10px; }
+.trend-card {
+  background:#fff; border-radius:var(--r-md); padding:14px 16px;
+  border:1px solid rgba(200,169,81,.12); cursor:pointer;
+  display:flex; gap:14px; align-items:center;
+  transition:all .2s; box-shadow:var(--card-shadow);
+}
+.trend-card:hover { transform:translateX(4px); }
+.trend-img {
+  width:62px; height:62px; border-radius:var(--r-sm); flex-shrink:0;
+  background:linear-gradient(135deg,var(--cream-2),var(--cream-3));
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+  border:1px solid rgba(200,169,81,.2);
+}
+.trend-info { flex:1; min-width:0; }
+.trend-name { font-size:14px; font-weight:600; color:var(--ink); margin-bottom:3px; }
+.trend-desc { font-size:12px; color:var(--muted); line-height:1.45; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.match-row { display:flex; align-items:center; gap:8px; }
+.match-bar { flex:1; height:3px; background:var(--cream-3); border-radius:2px; max-width:80px; overflow:hidden; }
+.match-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-lt)); border-radius:2px; }
+.match-pct { font-size:11px; font-weight:700; color:var(--gold-dk); }
+
+/* ═══════════════════════════════════════
+   FACE SCAN SCREEN
+═══════════════════════════════════════ */
+.scan-hero {
+  background:linear-gradient(160deg, var(--ink) 0%, #261407 100%);
+  padding:20px; text-align:center;
+}
+.scan-hero h2 { font-family:'Cormorant Garamond',serif; color:var(--gold-lt); font-size:22px; font-weight:600; margin-bottom:4px; }
+.scan-hero p { font-size:12px; color:rgba(255,255,255,.4); }
+
+/* Scan camera frame */
+.camera-frame {
+  margin:20px 20px 0; border-radius:var(--r-lg);
+  background:linear-gradient(180deg,#111 0%,#1a1208 100%);
+  border:1px solid rgba(200,169,81,.2); padding:30px 20px;
+  text-align:center; cursor:pointer; position:relative; overflow:hidden;
+  transition:all .3s;
+}
+.camera-frame.active { border-color:var(--gold); }
+.camera-frame.active::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(200,169,81,.04) 0%,transparent 100%);
+  pointer-events:none;
+}
+
+.scan-face-frame {
+  width:150px; height:180px; border-radius:50% 50% 44% 44% / 60% 60% 40% 40%;
+  margin:0 auto 20px; position:relative;
+  border:2px dashed rgba(200,169,81,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:64px;
+}
+.scan-corner {
+  position:absolute; width:16px; height:16px;
+  border-color:var(--gold); border-style:solid; opacity:.6;
+}
+.sc-tl { top:-2px; left:-2px; border-width:2px 0 0 2px; border-radius:4px 0 0 0; }
+.sc-tr { top:-2px; right:-2px; border-width:2px 2px 0 0; border-radius:0 4px 0 0; }
+.sc-bl { bottom:-2px; left:-2px; border-width:0 0 2px 2px; border-radius:0 0 0 4px; }
+.sc-br { bottom:-2px; right:-2px; border-width:0 2px 2px 0; border-radius:0 0 4px 0; }
+
+.scan-rings {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  pointer-events:none; opacity:0; transition:opacity .3s;
+}
+.scan-rings.active { opacity:1; }
+.scan-ring {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(200,169,81,.4);
+  animation:ringPulse 2s ease-in-out infinite;
+}
+.sr1 { width:90%;  height:90%;  animation-delay:0s; }
+.sr2 { width:70%;  height:70%;  animation-delay:.3s; }
+.sr3 { width:50%;  height:50%;  animation-delay:.6s; }
+@keyframes ringPulse {
+  0%,100% { opacity:.2; transform:scale(.96); }
+  50%      { opacity:.8; transform:scale(1); }
+}
+
+.scan-laser {
+  position:absolute; left:5%; right:5%; height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  top:10%; animation:laserScan 1.5s ease-in-out infinite;
+  opacity:0; border-radius:1px;
+}
+.scan-rings.active .scan-laser { opacity:1; }
+@keyframes laserScan {
+  0%   { top:10%; }
+  100% { top:90%; }
+}
+
+.camera-instructions {
+  font-size:13px; color:rgba(255,255,255,.5); margin-top:4px; margin-bottom:10px;
+}
+.camera-tap-hint {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(200,169,81,.1); border:1px solid rgba(200,169,81,.2);
+  color:var(--gold-lt); padding:8px 18px; border-radius:20px; font-size:12px;
+}
+
+/* Scan step pills */
+.scan-steps { display:flex; gap:8px; padding:14px 20px; }
+.step-pill {
+  flex:1; background:#fff; border-radius:var(--r-sm); padding:10px 8px;
+  text-align:center; border:1px solid rgba(200,169,81,.15);
+  transition:all .3s;
+}
+.step-pill.done { background:rgba(200,169,81,.08); border-color:rgba(200,169,81,.35); }
+.step-num { font-size:10px; font-weight:700; color:var(--gold); margin-bottom:2px; }
+.step-lbl { font-size:10px; color:var(--muted); line-height:1.3; }
+
+/* Progress bar */
+.scan-progress-wrap { padding:0 20px 8px; display:none; }
+.scan-progress-wrap.show { display:block; }
+.scan-pbar-bg { height:4px; background:var(--cream-3); border-radius:2px; overflow:hidden; margin-bottom:6px; }
+.scan-pbar-fill { height:100%; width:0; background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt)); border-radius:2px; transition:width 2.8s linear; }
+.scan-pstatus { font-size:11px; color:var(--muted); text-align:center; }
+
+/* Scan results */
+.scan-results { padding:0 16px; display:none; }
+.scan-results.show { display:block; }
+.result-block {
+  background:#fff; border-radius:var(--r-md); padding:16px;
+  border:1px solid rgba(200,169,81,.15); margin-bottom:10px;
+  box-shadow:var(--card-shadow);
+}
+.rb-header { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.rb-icon {
+  width:44px; height:44px; border-radius:var(--r-sm); flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),#A8821F);
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+}
+.rb-title { font-size:15px; font-weight:600; color:var(--ink); }
+.rb-sub { font-size:12px; color:var(--muted); margin-top:1px; }
+.chip-row { display:flex; flex-wrap:wrap; gap:6px; }
+.chip {
+  padding:5px 12px; border-radius:20px; font-size:12px; font-weight:500;
+  background:var(--cream-2); color:var(--ink-3); border:1px solid var(--cream-3);
+  cursor:pointer; transition:all .2s;
+}
+.chip:hover, .chip.sel { background:var(--gold); color:var(--ink); border-color:var(--gold); }
+.chip.gold { background:rgba(200,169,81,.1); color:var(--gold-dk); border-color:rgba(200,169,81,.25); }
+.hair-colours { display:flex; gap:8px; margin-top:6px; }
+.colour-swatch {
+  flex:1; height:32px; border-radius:var(--r-sm);
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:600; color:#fff;
+  cursor:pointer; border:2px solid transparent; transition:all .2s;
+  text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.colour-swatch:hover, .colour-swatch.sel { border-color:var(--gold); transform:scaleY(1.1); }
+
+.scan-cta {
+  display:block; margin:0 16px 20px; padding:15px; border-radius:var(--r-md);
+  background:linear-gradient(135deg,var(--ink),#2E1408); color:var(--gold-lt);
+  border:1px solid rgba(200,169,81,.2); font-family:'Outfit',sans-serif;
+  font-size:15px; font-weight:600; cursor:pointer; text-align:center;
+  transition:all .25s;
+}
+.scan-cta:hover { border-color:var(--gold); transform:translateY(-2px); }
+
+/* ═══════════════════════════════════════
+   RECOMMENDATIONS SCREEN
+═══════════════════════════════════════ */
+.filter-scroll {
+  display:flex; gap:8px; padding:12px 16px;
+  overflow-x:auto; flex-shrink:0;
+}
+.filter-scroll::-webkit-scrollbar { display:none; }
+.f-pill {
+  white-space:nowrap; padding:8px 16px; border-radius:20px;
+  font-size:12px; font-weight:600; border:none; cursor:pointer;
+  background:var(--cream-2); color:var(--muted);
+  transition:all .2s; letter-spacing:.3px;
+}
+.f-pill.active { background:var(--ink); color:var(--gold-lt); }
+
+.reco-list { padding:0 16px; display:flex; flex-direction:column; gap:12px; }
+.reco-card {
+  background:#fff; border-radius:var(--r-md);
+  border:1px solid rgba(200,169,81,.12);
+  overflow:hidden; cursor:pointer;
+  transition:all .25s; box-shadow:var(--card-shadow);
+}
+.reco-card:hover { transform:translateY(-3px); box-shadow:var(--card-shadow-lg); border-color:rgba(200,169,81,.3); }
+.reco-top { display:flex; gap:14px; padding:16px; align-items:flex-start; }
+.reco-thumb {
+  width:76px; height:76px; border-radius:var(--r-sm); flex-shrink:0;
+  background:linear-gradient(135deg,var(--cream-2),var(--cream-3));
+  display:flex; align-items:center; justify-content:center; font-size:32px;
+  border:1px solid rgba(200,169,81,.2);
+}
+.reco-body { flex:1; min-width:0; }
+.reco-name { font-size:15px; font-weight:700; color:var(--ink); margin-bottom:4px; }
+.reco-desc { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:8px; }
+.tag-row { display:flex; flex-wrap:wrap; gap:5px; }
+.tag {
+  font-size:10px; padding:3px 9px; border-radius:10px;
+  background:var(--cream-2); color:var(--ink-3); font-weight:500;
+}
+.tag.highlight { background:rgba(200,169,81,.12); color:var(--gold-dk); }
+.reco-foot {
+  padding:10px 16px; background:var(--cream);
+  border-top:1px solid rgba(200,169,81,.1);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.match-label { font-size:11px; color:var(--muted); margin-bottom:3px; }
+.reco-price { font-size:13px; font-weight:700; color:var(--gold-dk); }
+.book-sm {
+  padding:8px 18px; background:var(--ink); color:var(--gold-lt);
+  border:none; border-radius:20px; font-size:12px; font-weight:600;
+  cursor:pointer; font-family:'Outfit',sans-serif; transition:all .2s;
+}
+.book-sm:hover { background:#2E1408; }
+
+/* ═══════════════════════════════════════
+   BOOKING SCREEN
+═══════════════════════════════════════ */
+.book-wrap { padding:0 16px; }
+.book-sec { margin-bottom:20px; }
+.book-sec-title {
+  font-size:11px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:1.2px; margin-bottom:10px;
+}
+
+.service-card {
+  background:#fff; border-radius:var(--r-sm); padding:14px 16px;
+  border:2px solid transparent; cursor:pointer; display:flex;
+  align-items:center; gap:12px; margin-bottom:8px;
+  transition:all .2s; box-shadow:var(--card-shadow);
+}
+.service-card:hover { border-color:rgba(200,169,81,.3); }
+.service-card.sel { border-color:var(--gold); background:rgba(200,169,81,.03); }
+.svc-icon { width:42px; height:42px; border-radius:var(--r-sm); background:var(--cream-2); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.svc-info { flex:1; }
+.svc-name { font-size:14px; font-weight:600; color:var(--ink); }
+.svc-dur { font-size:11px; color:var(--muted); margin-top:2px; }
+.svc-price { font-size:15px; font-weight:700; color:var(--gold-dk); }
+.svc-check { width:20px; height:20px; border-radius:50%; border:2px solid var(--cream-3); flex-shrink:0; transition:all .2s; display:flex; align-items:center; justify-content:center; }
+.service-card.sel .svc-check { background:var(--gold); border-color:var(--gold); color:var(--ink); font-size:11px; }
+
+/* Stylist strip */
+.stylist-strip { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; }
+.stylist-strip::-webkit-scrollbar { display:none; }
+.stylist-card {
+  flex-shrink:0; width:88px; background:#fff; border-radius:var(--r-md);
+  padding:12px 8px; text-align:center; border:2px solid transparent;
+  cursor:pointer; transition:all .2s; box-shadow:var(--card-shadow);
+}
+.stylist-card:hover { border-color:rgba(200,169,81,.3); }
+.stylist-card.sel { border-color:var(--gold); }
+.sty-avatar {
+  width:48px; height:48px; border-radius:50%; margin:0 auto 8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:#fff;
+}
+.sty-name { font-size:11px; font-weight:700; color:var(--ink); margin-bottom:2px; }
+.sty-role { font-size:10px; color:var(--muted); line-height:1.3; }
+.sty-stars { font-size:10px; color:var(--gold); margin-top:3px; }
+
+/* Calendar */
+.cal-wrap { background:#fff; border-radius:var(--r-md); padding:16px; border:1px solid rgba(200,169,81,.15); }
+.cal-month { font-size:14px; font-weight:600; color:var(--ink); margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.cal-nav { background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-hdr { font-size:10px; font-weight:700; color:var(--muted); text-align:center; padding:4px 0; }
+.cal-day {
+  aspect-ratio:1; border-radius:var(--r-sm); display:flex; align-items:center;
+  justify-content:center; font-size:12px; cursor:pointer; transition:all .2s;
+  font-weight:500; color:var(--ink);
+}
+.cal-day:hover:not(.off):not(.past) { background:var(--cream-2); }
+.cal-day.off, .cal-day.past { color:var(--cream-3); cursor:not-allowed; }
+.cal-day.sel { background:var(--ink); color:var(--gold-lt); font-weight:700; }
+.cal-day.today { border:1px solid var(--gold); color:var(--gold-dk); }
+
+/* Time grid */
+.time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.time-slot {
+  background:#fff; border:1px solid var(--cream-3); border-radius:var(--r-sm);
+  padding:10px 6px; text-align:center; font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .2s; color:var(--ink);
+}
+.time-slot:hover:not(.busy) { border-color:var(--gold); background:rgba(200,169,81,.04); }
+.time-slot.sel { background:var(--ink); color:var(--gold-lt); border-color:var(--ink); }
+.time-slot.busy { color:var(--cream-3); background:var(--cream); cursor:not-allowed; border-color:transparent; }
+
+.confirm-btn {
+  width:100%; padding:16px; background:linear-gradient(135deg,var(--ink),#2E1408);
+  color:var(--gold-lt); border:1px solid rgba(200,169,81,.2);
+  border-radius:var(--r-md); font-family:'Outfit',sans-serif;
+  font-size:16px; font-weight:700; cursor:pointer; transition:all .25s;
+  letter-spacing:.5px; margin-top:4px;
+}
+.confirm-btn:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:0 8px 30px rgba(14,14,14,.2); }
+
+/* ═══════════════════════════════════════
+   ANALYTICS SCREEN
+═══════════════════════════════════════ */
+.analytics-hero {
+  background:linear-gradient(160deg,var(--ink),#261407);
+  padding:20px; display:flex; justify-content:space-between; align-items:flex-end;
+}
+.analytics-hero h2 { font-family:'Cormorant Garamond',serif; color:var(--gold-lt); font-size:22px; margin-bottom:3px; }
+.analytics-hero p { font-size:11px; color:rgba(255,255,255,.4); }
+.export-btn {
+  background:rgba(200,169,81,.12); border:1px solid rgba(200,169,81,.25);
+  color:var(--gold); padding:8px 14px; border-radius:20px;
+  font-size:12px; font-weight:600; cursor:pointer;
+  font-family:'Outfit',sans-serif; white-space:nowrap;
+  transition:all .2s; display:flex; align-items:center; gap:5px;
+}
+.export-btn:hover { background:rgba(200,169,81,.2); }
+
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px; }
+.stat-card {
+  background:#fff; border-radius:var(--r-md); padding:16px;
+  border:1px solid rgba(200,169,81,.12); box-shadow:var(--card-shadow);
+}
+.stat-icon { font-size:20px; margin-bottom:8px; }
+.stat-val { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:var(--ink); line-height:1; }
+.stat-lbl { font-size:11px; color:var(--muted); margin-top:3px; }
+.stat-trend { font-size:11px; font-weight:600; margin-top:5px; display:flex; align-items:center; gap:3px; }
+.stat-trend.up { color:var(--sage); }
+.stat-trend.flat { color:var(--muted); }
+
+/* Charts */
+.chart-card {
+  background:#fff; border-radius:var(--r-md); padding:18px;
+  border:1px solid rgba(200,169,81,.12); margin:0 16px 12px;
+  box-shadow:var(--card-shadow);
+}
+.chart-title { font-size:14px; font-weight:600; color:var(--ink); margin-bottom:14px; }
+
+/* Bar chart */
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:100px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.bar {
+  width:100%; border-radius:5px 5px 0 0;
+  transition:height .6s var(--anim);
+  position:relative;
+}
+.bar::after {
+  content:attr(data-val);
+  position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+  font-size:9px; font-weight:700; color:var(--ink); white-space:nowrap;
+}
+.bar-lbl { font-size:9px; color:var(--muted); font-weight:500; }
+
+/* Donut */
+.donut-wrap { display:flex; gap:16px; align-items:center; }
+.donut-svg-wrap { position:relative; width:100px; height:100px; flex-shrink:0; }
+.donut-center-text {
+  position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+}
+.donut-num { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--ink); }
+.donut-sub { font-size:9px; color:var(--muted); }
+.legend-list { flex:1; }
+.legend-row { display:flex; align-items:center; gap:8px; margin-bottom:9px; }
+.leg-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.leg-lbl { flex:1; font-size:11px; color:var(--muted); }
+.leg-pct { font-size:12px; font-weight:700; color:var(--ink); }
+
+/* History */
+.history-list { padding:0 16px 0; }
+.history-item {
+  display:flex; gap:12px; align-items:center;
+  padding:12px 16px; background:#fff; border-radius:var(--r-sm);
+  border:1px solid rgba(200,169,81,.1); margin-bottom:8px;
+  box-shadow:var(--card-shadow);
+}
+.hist-icon {
+  width:40px; height:40px; border-radius:var(--r-sm); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+}
+.hist-info { flex:1; min-width:0; }
+.hist-svc { font-size:13px; font-weight:600; color:var(--ink); }
+.hist-meta { font-size:11px; color:var(--muted); margin-top:2px; }
+.hist-price { font-size:14px; font-weight:700; color:var(--gold-dk); white-space:nowrap; }
+
+/* Rating stars */
+.hist-stars { font-size:10px; color:var(--gold); margin-top:1px; }
+
+/* ═══════════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════════ */
+.profile-hero {
+  background:linear-gradient(160deg,var(--ink),#2E1408);
+  padding:28px 20px 24px; text-align:center; position:relative;
+}
+.profile-hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 50% 0, rgba(200,169,81,.08), transparent 60%);
+}
+.p-avatar {
+  width:80px; height:80px; border-radius:50%; margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--gold),#A8821F);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:600; color:var(--ink);
+  border:3px solid rgba(200,169,81,.3); position:relative; z-index:1;
+}
+.p-name { font-family:'Cormorant Garamond',serif; font-size:24px; color:#fff; font-weight:600; position:relative; z-index:1; }
+.p-since { font-size:12px; color:rgba(255,255,255,.4); margin-top:3px; position:relative; z-index:1; }
+.p-face-badge {
+  display:inline-flex; gap:6px; align-items:center;
+  background:rgba(200,169,81,.1); border:1px solid rgba(200,169,81,.2);
+  color:var(--gold-lt); padding:5px 14px; border-radius:20px;
+  font-size:11px; margin-top:10px; position:relative; z-index:1;
+}
+
+/* Loyalty card */
+.loyalty-card {
+  margin:16px; background:linear-gradient(135deg,#1A1A1A,#2E1408);
+  border-radius:var(--r-md); padding:18px;
+  border:1px solid rgba(200,169,81,.25);
+}
+.loyalty-badge { font-size:10px; color:var(--gold); letter-spacing:2px; text-transform:uppercase; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.loyalty-pts-row { display:flex; align-items:baseline; gap:6px; margin-bottom:14px; }
+.l-pts { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:600; color:#fff; line-height:1; }
+.l-unit { font-size:14px; color:rgba(255,255,255,.4); }
+.l-bar-bg { background:rgba(255,255,255,.1); height:6px; border-radius:3px; overflow:hidden; margin-bottom:6px; }
+.l-bar-fill { height:100%; background:linear-gradient(90deg,var(--gold-dk),var(--gold-lt)); border-radius:3px; width:68%; transition:width 1s var(--anim); }
+.l-next { font-size:11px; color:rgba(255,255,255,.35); }
+.l-perks { display:flex; gap:8px; margin-top:14px; }
+.l-perk {
+  flex:1; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--r-sm); padding:10px 8px; text-align:center;
+}
+.l-perk-icon { font-size:18px; margin-bottom:4px; }
+.l-perk-name { font-size:10px; color:rgba(255,255,255,.5); }
+
+/* Menu */
+.profile-menu { padding:0 16px 0; }
+.menu-group { margin-bottom:16px; }
+.menu-group-title { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px; padding-left:4px; }
+.menu-item {
+  background:#fff; border-radius:var(--r-sm); padding:14px 16px;
+  display:flex; align-items:center; gap:12px; cursor:pointer;
+  margin-bottom:6px; transition:all .2s;
+  border:1px solid rgba(200,169,81,.1); box-shadow:var(--card-shadow);
+}
+.menu-item:hover { background:var(--cream-2); transform:translateX(3px); }
+.menu-icon { width:34px; height:34px; border-radius:var(--r-sm); background:var(--cream-2); display:flex; align-items:center; justify-content:center; color:var(--gold-dk); font-size:15px; flex-shrink:0; }
+.menu-lbl { flex:1; font-size:14px; font-weight:500; color:var(--ink); }
+.menu-badge { background:var(--gold); color:var(--ink); padding:2px 8px; border-radius:10px; font-size:10px; font-weight:700; }
+.menu-arrow { color:var(--muted-lt); font-size:12px; }
+
+/* ═══════════════════════════════════════
+   SUCCESS OVERLAY
+═══════════════════════════════════════ */
+#success-overlay {
+  position:absolute; inset:0; z-index:200;
+  background:var(--cream); display:none;
+  flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:2.5rem;
+}
+#success-overlay.show { display:flex; animation:fadeIn .4s var(--anim); }
+@keyframes fadeIn { from { opacity:0; transform:scale(.95); } to { opacity:1; transform:scale(1); } }
+.success-confetti { font-size:56px; margin-bottom:1.5rem; animation:bounce 1s ease-in-out; }
+@keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-12px); } }
+.success-title { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:700; color:var(--ink); margin-bottom:8px; }
+.success-msg { font-size:14px; color:var(--muted); line-height:1.7; margin-bottom:2rem; max-width:280px; }
+.success-details {
+  background:#fff; border-radius:var(--r-md); padding:16px 20px;
+  border:1px solid rgba(200,169,81,.2); margin-bottom:2rem; width:100%;
+}
+.sd-row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--cream-2); }
+.sd-row:last-child { border-bottom:none; }
+.sd-key { font-size:12px; color:var(--muted); }
+.sd-val { font-size:12px; font-weight:600; color:var(--ink); }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast {
+  position:absolute; bottom:calc(var(--nav-h) + 12px); left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--ink); color:#fff; padding:10px 20px;
+  border-radius:20px; font-size:13px; font-weight:500;
+  border:1px solid rgba(200,169,81,.2); white-space:nowrap;
+  opacity:0; transition:all .3s; pointer-events:none; z-index:300;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@keyframes laserScan {
+  0%   { top:10%; }
+  100% { top:90%; }
+}
+
+/* ── extra scan-result hide fix ── */
+.scan-results { display:none; }
+.scan-results.show { display:block; }
+.divider { height:1px; background:rgba(200,169,81,.1); margin:4px 0; }
+.spacer { height:12px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ─── TOAST ─── -->
+  <div id="toast"></div>
+
+  <!-- ─── SUCCESS OVERLAY ─── -->
+  <div id="success-overlay">
+    <div class="success-confetti">✨</div>
+    <div class="success-title">Booking Confirmed!</div>
+    <div class="success-msg">Your appointment is all set. We look forward to seeing you at Gentanjali.</div>
+    <div class="success-details">
+      <div class="sd-row"><span class="sd-key">Service</span><span class="sd-val" id="s-svc">Haircut + Styling</span></div>
+      <div class="sd-row"><span class="sd-key">Stylist</span><span class="sd-val" id="s-sty">Rajan Singh</span></div>
+      <div class="sd-row"><span class="sd-key">Date & Time</span><span class="sd-val" id="s-dt">June 10 · 3:00 PM</span></div>
+      <div class="sd-row"><span class="sd-key">Amount</span><span class="sd-val" id="s-amt">₹800</span></div>
+    </div>
+    <button class="btn-primary" style="max-width:280px;" onclick="dismissSuccess()">Back to Home</button>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 1 — SPLASH
+  ══════════════════════════════════ -->
+  <div id="s-splash" class="screen active">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="splash-inner">
+      <div class="splash-logo-ring">
+        <div class="splash-scissors">✂️</div>
+      </div>
+      <div class="brand-wordmark">
+        <span class="w1">Gentanjali</span>
+        <span class="w2">Hair Salon</span>
+      </div>
+      <div class="splash-rule"></div>
+      <div class="splash-tagline">The Art of Indian Beauty</div>
+      <button class="btn-primary" onclick="splashEnter()">Begin Your Journey</button>
+      <button class="btn-ghost" onclick="splashEnter()">Sign In</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 2 — HOME
+  ══════════════════════════════════ -->
+  <div id="s-home" class="screen hidden">
+    <div class="app-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#A8821F);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--ink);">PS</div>
+        <h1>Gentanjali</h1>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="hdr-btn" onclick="showToast('Notifications')"><i class="fa fa-bell"></i></button>
+        <button class="hdr-btn" onclick="showToast('Search')"><i class="fa fa-search"></i></button>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <!-- Hero -->
+      <div class="home-hero">
+        <div class="hero-greeting">Good afternoon,</div>
+        <div class="hero-name">Priya Sharma ✦</div>
+        <div class="hero-badges">
+          <span class="hero-badge"><i class="fa fa-crown"></i> Gold Member</span>
+          <span class="hero-badge"><i class="fa fa-star"></i> 1,240 pts</span>
+          <span class="hero-badge"><i class="fa fa-map-marker-alt"></i> Bengaluru</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="sec-head">Quick Actions</div>
+      <div class="qa-grid">
+        <div class="qa-card" onclick="nav('scan')" style="background:linear-gradient(135deg,#fff,#FBF5E8);">
+          <span class="qa-icon">🔍</span>
+          <div class="qa-title">360° Face Scan</div>
+          <div class="qa-sub">AI-powered analysis</div>
+          <div class="qa-glow" style="background:rgba(200,169,81,.3);"></div>
+        </div>
+        <div class="qa-card" onclick="nav('reco')">
+          <span class="qa-icon">💇‍♀️</span>
+          <div class="qa-title">Recommendations</div>
+          <div class="qa-sub">Styles for your face</div>
+          <div class="qa-glow" style="background:rgba(201,131,123,.4);"></div>
+        </div>
+        <div class="qa-card" onclick="nav('book')">
+          <span class="qa-icon">📅</span>
+          <div class="qa-title">Book Appointment</div>
+          <div class="qa-sub">Slots open today</div>
+          <div class="qa-glow" style="background:rgba(126,168,134,.4);"></div>
+        </div>
+        <div class="qa-card" onclick="nav('analytics')">
+          <span class="qa-icon">📊</span>
+          <div class="qa-title">My Analytics</div>
+          <div class="qa-sub">History & insights</div>
+          <div class="qa-glow" style="background:rgba(122,158,201,.4);"></div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="sec-head">Upcoming Appointment</div>
+      <div class="upcoming-wrap">
+        <div class="upcoming-card">
+          <div class="upcoming-lbl">✦ Next Visit</div>
+          <div class="upcoming-svc">Keratin Smoothening + Haircut</div>
+          <div class="upcoming-meta">
+            <span><i class="fa fa-calendar-alt"></i> Tue, June 10</span>
+            <span><i class="fa fa-clock"></i> 3:00 PM</span>
+            <span><i class="fa fa-user"></i> Rajan Singh</span>
+          </div>
+          <div class="upcoming-actions">
+            <button class="upcoming-btn primary" onclick="nav('book')">Reschedule</button>
+            <button class="upcoming-btn ghost" onclick="showToast('Directions opened')">Get Directions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trending -->
+      <div class="sec-head">AI Picks for You</div>
+      <div class="trending-strip">
+        <div class="trend-card" onclick="nav('reco')">
+          <div class="trend-img">🌊</div>
+          <div class="trend-info">
+            <div class="trend-name">Beachy Waves</div>
+            <div class="trend-desc">Effortless textured waves for Indian hair</div>
+            <div class="match-row">
+              <div class="match-bar"><div class="match-fill" style="width:92%"></div></div>
+              <span class="match-pct">92% match</span>
+              <span class="tag highlight" style="margin-left:4px;">AI Pick</span>
+            </div>
+          </div>
+        </div>
+        <div class="trend-card" onclick="nav('reco')">
+          <div class="trend-img">✂️</div>
+          <div class="trend-info">
+            <div class="trend-name">Feather-cut Layers</div>
+            <div class="trend-desc">Soft layers for oval faces · medium length</div>
+            <div class="match-row">
+              <div class="match-bar"><div class="match-fill" style="width:95%"></div></div>
+              <span class="match-pct">95% match</span>
+              <span class="tag highlight" style="margin-left:4px;">Top Pick</span>
+            </div>
+          </div>
+        </div>
+        <div class="trend-card" onclick="nav('reco')">
+          <div class="trend-img">🎨</div>
+          <div class="trend-info">
+            <div class="trend-name">Honey Balayage</div>
+            <div class="trend-desc">Warm tones for wheatish undertone</div>
+            <div class="match-row">
+              <div class="match-bar"><div class="match-fill" style="width:90%"></div></div>
+              <span class="match-pct">90% match</span>
+              <span class="tag highlight" style="margin-left:4px;">Trending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="nav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('profile')"><i class="fa fa-user"></i><span>Profile</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 3 — FACE SCAN (REAL CAMERA)
+  ══════════════════════════════════ -->
+  <div id="s-scan" class="screen hidden">
+    <div class="app-header">
+      <button class="hdr-btn" onclick="stopCameraAndNav('home')"><i class="fa fa-arrow-left"></i></button>
+      <h1>AI Face Scan</h1>
+      <button class="hdr-btn" onclick="showToast('Use front camera in good lighting')"><i class="fa fa-question-circle"></i></button>
+    </div>
+
+    <div class="page-body" id="scanPageBody">
+
+      <!-- ── STATE 0: PERMISSION / IDLE ── -->
+      <div id="scanIdle">
+        <div class="scan-hero">
+          <h2>360° Face Analysis</h2>
+          <p>We'll use your front camera to analyse your face shape, hair & skin tone</p>
+        </div>
+
+        <div class="camera-frame" id="cameraFrameIdle" style="cursor:pointer;" onclick="initCamera()">
+          <div class="scan-face-frame">
+            <div class="scan-corner sc-tl"></div><div class="scan-corner sc-tr"></div>
+            <div class="scan-corner sc-bl"></div><div class="scan-corner sc-br"></div>
+            <span style="font-size:64px;position:relative;z-index:2;">👤</span>
+          </div>
+          <p class="camera-instructions">Position your face within the oval</p>
+          <div class="camera-tap-hint"><i class="fa fa-camera"></i>&nbsp; Tap to open camera</div>
+        </div>
+
+        <div class="scan-steps" style="margin-top:12px;">
+          <div class="step-pill"><div class="step-num">01</div><div class="step-lbl">Open Camera</div></div>
+          <div class="step-pill"><div class="step-num">02</div><div class="step-lbl">Detect Face</div></div>
+          <div class="step-pill"><div class="step-num">03</div><div class="step-lbl">AI Analysis</div></div>
+        </div>
+
+        <!-- Permission denied banner (hidden by default) -->
+        <div id="permDenied" style="display:none;margin:16px;background:#fff;border:1px solid #C95B5B;border-radius:var(--r-md);padding:16px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">🚫</div>
+          <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;">Camera Access Denied</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Please allow camera access in your browser settings and reload.</div>
+          <button onclick="initCamera()" style="background:var(--ink);color:var(--gold-lt);border:none;padding:10px 24px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">Try Again</button>
+        </div>
+      </div>
+
+      <!-- ── STATE 1: LIVE CAMERA VIEW ── -->
+      <div id="scanLive" style="display:none;flex-direction:column;align-items:center;">
+
+        <!-- Live video + overlay canvas stacked -->
+        <div style="position:relative;width:100%;background:#000;overflow:hidden;" id="videoWrap">
+          <video id="camVideo" autoplay playsinline muted
+            style="width:100%;display:block;transform:scaleX(-1);max-height:320px;object-fit:cover;"></video>
+          <canvas id="camCanvas"
+            style="position:absolute;top:0;left:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none;"></canvas>
+
+          <!-- Face oval guide -->
+          <div id="faceOvalGuide" style="
+            position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);
+            width:52%;padding-top:66%;border-radius:50%;
+            border:2px dashed rgba(200,169,81,0.6);pointer-events:none;
+            transition:border-color .3s;
+          "></div>
+
+          <!-- Corner brackets -->
+          <div style="position:absolute;top:8px;left:8px;width:20px;height:20px;border-top:2px solid var(--gold);border-left:2px solid var(--gold);border-radius:3px 0 0 0;"></div>
+          <div style="position:absolute;top:8px;right:8px;width:20px;height:20px;border-top:2px solid var(--gold);border-right:2px solid var(--gold);border-radius:0 3px 0 0;"></div>
+          <div style="position:absolute;bottom:8px;left:8px;width:20px;height:20px;border-bottom:2px solid var(--gold);border-left:2px solid var(--gold);border-radius:0 0 0 3px;"></div>
+          <div style="position:absolute;bottom:8px;right:8px;width:20px;height:20px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);border-radius:0 0 3px 0;"></div>
+
+          <!-- Laser scan line -->
+          <div id="scanLaser" style="
+            display:none;position:absolute;left:0;right:0;height:2px;top:20%;
+            background:linear-gradient(90deg,transparent,var(--gold),transparent);
+            animation:laserScan 1.4s ease-in-out infinite;
+          "></div>
+
+          <!-- Face found indicator -->
+          <div id="faceFoundBadge" style="
+            display:none;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+            background:rgba(14,14,14,.8);color:var(--gold-lt);
+            padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;
+            border:1px solid rgba(200,169,81,.3);white-space:nowrap;
+          ">✓ Face detected — hold steady</div>
+        </div>
+
+        <!-- Model loading status -->
+        <div id="modelStatus" style="padding:10px 16px 0;font-size:12px;color:var(--muted);text-align:center;">
+          Loading AI face model…
+        </div>
+
+        <!-- Step pills live -->
+        <div class="scan-steps" style="padding:10px 16px 0;">
+          <div class="step-pill" id="lStep1"><div class="step-num">01</div><div class="step-lbl">Camera Active</div></div>
+          <div class="step-pill" id="lStep2"><div class="step-num">02</div><div class="step-lbl">Face Found</div></div>
+          <div class="step-pill" id="lStep3"><div class="step-num">03</div><div class="step-lbl">Analysing</div></div>
+        </div>
+
+        <!-- Progress bar -->
+        <div style="width:100%;padding:8px 16px 0;">
+          <div class="scan-pbar-bg"><div class="scan-pbar-fill" id="liveScanFill" style="transition:width .4s linear;"></div></div>
+          <div class="scan-pstatus" id="liveScanStatus">Waiting for face…</div>
+        </div>
+
+        <!-- Capture button -->
+        <div style="padding:12px 16px 0;width:100%;display:flex;gap:10px;">
+          <button id="captureBtn" onclick="captureFace()"
+            style="flex:1;padding:14px;background:linear-gradient(135deg,var(--gold),#A8821F);
+            color:var(--ink);border:none;border-radius:var(--r-md);
+            font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;
+            cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+            box-shadow:0 4px 20px rgba(200,169,81,.35);">
+            <i class="fa fa-camera"></i> Capture & Analyse
+          </button>
+          <button onclick="stopCameraAndNav('home')"
+            style="padding:14px 16px;background:#fff;color:var(--muted);border:1px solid var(--cream-3);
+            border-radius:var(--r-md);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;">
+            Cancel
+          </button>
+        </div>
+
+        <!-- hidden capture canvas -->
+        <canvas id="captureCanvas" style="display:none;"></canvas>
+      </div>
+
+      <!-- ── STATE 2: RESULTS ── -->
+      <div class="scan-results" id="scanResults" style="padding-top:12px;">
+
+        <!-- Captured snapshot -->
+        <div style="margin:0 0 12px;text-align:center;">
+          <canvas id="resultSnapshot" style="border-radius:var(--r-md);max-width:160px;border:2px solid rgba(200,169,81,.3);display:none;"></canvas>
+        </div>
+
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--ink);padding:4px 0 12px;">Your Analysis Results</div>
+
+        <div class="result-block">
+          <div class="rb-header">
+            <div class="rb-icon">👤</div>
+            <div>
+              <div class="rb-title" id="rFaceShape">Face Shape — Detecting…</div>
+              <div class="rb-sub" id="rFaceDesc">Analysing facial proportions</div>
+            </div>
+          </div>
+          <div class="chip-row" id="rFaceChips"></div>
+        </div>
+
+        <div class="result-block">
+          <div class="rb-header">
+            <div class="rb-icon">📏</div>
+            <div>
+              <div class="rb-title" id="rHairLen">Hair Length — Detecting…</div>
+              <div class="rb-sub" id="rHairDesc">Measuring from root</div>
+            </div>
+          </div>
+          <div class="chip-row" id="rHairChips"></div>
+        </div>
+
+        <div class="result-block">
+          <div class="rb-header">
+            <div class="rb-icon">🎨</div>
+            <div>
+              <div class="rb-title" id="rSkinTone">Skin Tone — Detecting…</div>
+              <div class="rb-sub" id="rSkinDesc">Analysing undertone</div>
+            </div>
+          </div>
+          <div class="hair-colours" id="rHairColours"></div>
+        </div>
+
+        <div class="result-block" style="border-color:rgba(200,169,81,.3);background:rgba(200,169,81,.03);">
+          <div class="rb-header">
+            <div class="rb-icon" style="background:linear-gradient(135deg,#7EA886,#4A7A56);">💡</div>
+            <div>
+              <div class="rb-title">AI Insight</div>
+              <div class="rb-sub">Based on your live face scan</div>
+            </div>
+          </div>
+          <p id="rInsight" style="font-size:13px;color:var(--muted);line-height:1.6;"></p>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px;">
+          <button class="scan-cta" style="flex:1;margin:0;" onclick="resetScan()">
+            <i class="fa fa-redo" style="font-size:13px;"></i> Rescan
+          </button>
+          <button class="scan-cta" style="flex:2;margin:0;background:linear-gradient(135deg,var(--gold),#A8821F);color:var(--ink);border-color:transparent;" onclick="nav('reco')">
+            View Recommendations →
+          </button>
+        </div>
+      </div>
+
+    </div><!-- page-body -->
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="stopCameraAndNav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn active" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="stopCameraAndNav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="stopCameraAndNav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="stopCameraAndNav('profile')"><i class="fa fa-user"></i><span>Profile</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 4 — RECOMMENDATIONS
+  ══════════════════════════════════ -->
+  <div id="s-reco" class="screen hidden">
+    <div class="app-header">
+      <button class="hdr-btn" onclick="nav('home')"><i class="fa fa-arrow-left"></i></button>
+      <h1>Style Picks</h1>
+      <button class="hdr-btn" onclick="showToast('Filters applied')"><i class="fa fa-sliders-h"></i></button>
+    </div>
+
+    <!-- AI match banner -->
+    <div style="background:linear-gradient(135deg,var(--ink),#2E1408);padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(200,169,81,.15);">
+      <span style="font-size:18px;">🎯</span>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--gold-lt);">AI matched to your Face Scan</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.4);">Oval face · Medium length · Warm skin tone</div>
+      </div>
+    </div>
+
+    <div class="filter-scroll">
+      <button class="f-pill active" onclick="filterReco(this,'all')">All Styles</button>
+      <button class="f-pill" onclick="filterReco(this,'cut')">Haircuts</button>
+      <button class="f-pill" onclick="filterReco(this,'colour')">Colour</button>
+      <button class="f-pill" onclick="filterReco(this,'style')">Styling</button>
+      <button class="f-pill" onclick="filterReco(this,'treatment')">Treatments</button>
+    </div>
+
+    <div class="page-body" style="padding-top:0;">
+      <div class="reco-list" id="recoList">
+
+        <div class="reco-card" data-cat="cut">
+          <div class="reco-top">
+            <div class="reco-thumb">✂️</div>
+            <div class="reco-body">
+              <div class="reco-name">Feather-cut Layers</div>
+              <div class="reco-desc">Soft feathered layers adding volume and movement — perfect for oval faces and shoulder-length hair.</div>
+              <div class="tag-row">
+                <span class="tag">Haircut</span><span class="tag highlight">AI Pick</span><span class="tag">Oval Face</span><span class="tag">Medium Hair</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:95%"></div></div><span class="match-pct">95%</span></div>
+              <div class="reco-price">from ₹800</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+        <div class="reco-card" data-cat="colour">
+          <div class="reco-top">
+            <div class="reco-thumb">🎨</div>
+            <div class="reco-body">
+              <div class="reco-name">Honey Balayage</div>
+              <div class="reco-desc">Hand-painted honey tones blended naturally — complements your warm undertone beautifully.</div>
+              <div class="tag-row">
+                <span class="tag">Colour</span><span class="tag highlight">Trending</span><span class="tag">Warm Tone</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:90%"></div></div><span class="match-pct">90%</span></div>
+              <div class="reco-price">from ₹3,200</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+        <div class="reco-card" data-cat="style">
+          <div class="reco-top">
+            <div class="reco-thumb">🌊</div>
+            <div class="reco-body">
+              <div class="reco-name">Beachy Waves</div>
+              <div class="reco-desc">Effortless textured waves perfect for Indian hair texture. Great for festivals and everyday wear.</div>
+              <div class="tag-row">
+                <span class="tag">Styling</span><span class="tag highlight">Festive</span><span class="tag">Bridal</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:88%"></div></div><span class="match-pct">88%</span></div>
+              <div class="reco-price">from ₹600</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+        <div class="reco-card" data-cat="treatment">
+          <div class="reco-top">
+            <div class="reco-thumb">💆</div>
+            <div class="reco-body">
+              <div class="reco-name">Ayurvedic Scalp Treatment</div>
+              <div class="reco-desc">Traditional Indian Ayurvedic oils fused with modern scalp therapy. Reduces frizz, boosts shine and health.</div>
+              <div class="tag-row">
+                <span class="tag">Treatment</span><span class="tag highlight">Signature</span><span class="tag">Ayurvedic</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:82%"></div></div><span class="match-pct">82%</span></div>
+              <div class="reco-price">from ₹1,500</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+        <div class="reco-card" data-cat="cut">
+          <div class="reco-top">
+            <div class="reco-thumb">👩</div>
+            <div class="reco-body">
+              <div class="reco-name">Blunt Bob with Curtain Fringe</div>
+              <div class="reco-desc">A sharp, confidence-defining bob with soft curtain fringe. Balances your oval face elegantly.</div>
+              <div class="tag-row">
+                <span class="tag">Haircut</span><span class="tag">Bold</span><span class="tag">Office Look</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:79%"></div></div><span class="match-pct">79%</span></div>
+              <div class="reco-price">from ₹950</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+        <div class="reco-card" data-cat="colour">
+          <div class="reco-top">
+            <div class="reco-thumb">🌺</div>
+            <div class="reco-body">
+              <div class="reco-name">Caramel Highlights</div>
+              <div class="reco-desc">Subtle caramel streaks woven through dark hair — vibrant in sunlight, natural indoors.</div>
+              <div class="tag-row">
+                <span class="tag">Colour</span><span class="tag highlight">Low Maintenance</span>
+              </div>
+            </div>
+          </div>
+          <div class="reco-foot">
+            <div>
+              <div class="match-label">Match score</div>
+              <div class="match-row"><div class="match-bar" style="max-width:100px;"><div class="match-fill" style="width:85%"></div></div><span class="match-pct">85%</span></div>
+              <div class="reco-price">from ₹2,400</div>
+            </div>
+            <button class="book-sm" onclick="event.stopPropagation();nav('book')">Book Now</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="nav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn active" onclick="nav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('profile')"><i class="fa fa-user"></i><span>Profile</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 5 — BOOKING
+  ══════════════════════════════════ -->
+  <div id="s-book" class="screen hidden">
+    <div class="app-header">
+      <button class="hdr-btn" onclick="nav('home')"><i class="fa fa-arrow-left"></i></button>
+      <h1>Book Appointment</h1>
+      <span style="width:38px;"></span>
+    </div>
+
+    <div class="page-body">
+      <div class="book-wrap">
+
+        <!-- Service -->
+        <div class="book-sec">
+          <div class="book-sec-title">1. Select Service</div>
+          <div id="serviceList">
+            <div class="service-card sel" onclick="selectSvc(this,'Haircut + Styling','₹800')">
+              <div class="svc-icon">✂️</div>
+              <div class="svc-info"><div class="svc-name">Haircut + Styling</div><div class="svc-dur"><i class="fa fa-clock" style="font-size:10px;"></i> 45–60 min</div></div>
+              <div class="svc-price">₹800</div>
+              <div class="svc-check"><i class="fa fa-check"></i></div>
+            </div>
+            <div class="service-card" onclick="selectSvc(this,'Balayage / Highlights','₹3,200')">
+              <div class="svc-icon">🎨</div>
+              <div class="svc-info"><div class="svc-name">Balayage / Highlights</div><div class="svc-dur"><i class="fa fa-clock" style="font-size:10px;"></i> 90–120 min</div></div>
+              <div class="svc-price">₹3,200</div>
+              <div class="svc-check"></div>
+            </div>
+            <div class="service-card" onclick="selectSvc(this,'Ayurvedic Treatment','₹1,500')">
+              <div class="svc-icon">💆</div>
+              <div class="svc-info"><div class="svc-name">Ayurvedic Treatment</div><div class="svc-dur"><i class="fa fa-clock" style="font-size:10px;"></i> 60 min</div></div>
+              <div class="svc-price">₹1,500</div>
+              <div class="svc-check"></div>
+            </div>
+            <div class="service-card" onclick="selectSvc(this,'Keratin Smoothening','₹4,500')">
+              <div class="svc-icon">✨</div>
+              <div class="svc-info"><div class="svc-name">Keratin Smoothening</div><div class="svc-dur"><i class="fa fa-clock" style="font-size:10px;"></i> 120–150 min</div></div>
+              <div class="svc-price">₹4,500</div>
+              <div class="svc-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stylist -->
+        <div class="book-sec">
+          <div class="book-sec-title">2. Choose Stylist</div>
+          <div class="stylist-strip">
+            <div class="stylist-card sel" onclick="selectSty(this,'Rajan Singh')">
+              <div class="sty-avatar" style="background:linear-gradient(135deg,#C9A84C,#8B6914);">RS</div>
+              <div class="sty-name">Rajan Singh</div>
+              <div class="sty-role">Senior Stylist</div>
+              <div class="sty-stars">★★★★★</div>
+            </div>
+            <div class="stylist-card" onclick="selectSty(this,'Asha Mehta')">
+              <div class="sty-avatar" style="background:linear-gradient(135deg,#7EA886,#4A7A56);">AM</div>
+              <div class="sty-name">Asha Mehta</div>
+              <div class="sty-role">Colour Expert</div>
+              <div class="sty-stars">★★★★★</div>
+            </div>
+            <div class="stylist-card" onclick="selectSty(this,'Vijay Patel')">
+              <div class="sty-avatar" style="background:linear-gradient(135deg,#C9837B,#8B4545);">VP</div>
+              <div class="sty-name">Vijay Patel</div>
+              <div class="sty-role">Master Stylist</div>
+              <div class="sty-stars">★★★★☆</div>
+            </div>
+            <div class="stylist-card" onclick="selectSty(this,'Nisha Kaur')">
+              <div class="sty-avatar" style="background:linear-gradient(135deg,#7A9EC9,#3A5E8B);">NK</div>
+              <div class="sty-name">Nisha Kaur</div>
+              <div class="sty-role">Treatment Spec.</div>
+              <div class="sty-stars">★★★★★</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="book-sec">
+          <div class="book-sec-title">3. Select Date</div>
+          <div class="cal-wrap">
+            <div class="cal-month">
+              <button class="cal-nav"><i class="fa fa-chevron-left"></i></button>
+              <span>June 2026</span>
+              <button class="cal-nav"><i class="fa fa-chevron-right"></i></button>
+            </div>
+            <div class="cal-grid">
+              <div class="cal-hdr">Su</div><div class="cal-hdr">Mo</div><div class="cal-hdr">Tu</div>
+              <div class="cal-hdr">We</div><div class="cal-hdr">Th</div><div class="cal-hdr">Fr</div><div class="cal-hdr">Sa</div>
+              <div class="cal-day past">1</div><div class="cal-day past">2</div><div class="cal-day today" onclick="pickDay(this,'June 3')">3</div>
+              <div class="cal-day" onclick="pickDay(this,'June 4')">4</div><div class="cal-day" onclick="pickDay(this,'June 5')">5</div><div class="cal-day" onclick="pickDay(this,'June 6')">6</div><div class="cal-day" onclick="pickDay(this,'June 7')">7</div>
+              <div class="cal-day" onclick="pickDay(this,'June 8')">8</div><div class="cal-day" onclick="pickDay(this,'June 9')">9</div><div class="cal-day sel" onclick="pickDay(this,'June 10')">10</div>
+              <div class="cal-day" onclick="pickDay(this,'June 11')">11</div><div class="cal-day" onclick="pickDay(this,'June 12')">12</div><div class="cal-day off">13</div><div class="cal-day off">14</div>
+              <div class="cal-day" onclick="pickDay(this,'June 15')">15</div><div class="cal-day" onclick="pickDay(this,'June 16')">16</div><div class="cal-day" onclick="pickDay(this,'June 17')">17</div>
+              <div class="cal-day" onclick="pickDay(this,'June 18')">18</div><div class="cal-day" onclick="pickDay(this,'June 19')">19</div><div class="cal-day" onclick="pickDay(this,'June 20')">20</div><div class="cal-day" onclick="pickDay(this,'June 21')">21</div>
+              <div class="cal-day" onclick="pickDay(this,'June 22')">22</div><div class="cal-day" onclick="pickDay(this,'June 23')">23</div><div class="cal-day off">24</div>
+              <div class="cal-day" onclick="pickDay(this,'June 25')">25</div><div class="cal-day" onclick="pickDay(this,'June 26')">26</div><div class="cal-day" onclick="pickDay(this,'June 27')">27</div><div class="cal-day" onclick="pickDay(this,'June 28')">28</div>
+              <div class="cal-day" onclick="pickDay(this,'June 29')">29</div><div class="cal-day" onclick="pickDay(this,'June 30')">30</div><div class="cal-day off"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time -->
+        <div class="book-sec">
+          <div class="book-sec-title">4. Select Time</div>
+          <div class="time-grid">
+            <div class="time-slot busy">10:00 AM</div>
+            <div class="time-slot" onclick="pickTime(this,'11:00 AM')">11:00 AM</div>
+            <div class="time-slot busy">12:00 PM</div>
+            <div class="time-slot sel" onclick="pickTime(this,'3:00 PM')">3:00 PM</div>
+            <div class="time-slot" onclick="pickTime(this,'4:00 PM')">4:00 PM</div>
+            <div class="time-slot" onclick="pickTime(this,'5:30 PM')">5:30 PM</div>
+            <div class="time-slot" onclick="pickTime(this,'6:00 PM')">6:00 PM</div>
+            <div class="time-slot busy">7:00 PM</div>
+            <div class="time-slot" onclick="pickTime(this,'7:30 PM')">7:30 PM</div>
+          </div>
+        </div>
+
+        <!-- Summary line -->
+        <div style="background:rgba(200,169,81,.06);border:1px solid rgba(200,169,81,.2);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">Selected Appointment</div>
+            <div style="font-size:13px;font-weight:600;color:var(--ink);margin-top:2px;" id="bookSummary">Haircut · June 10 · 3:00 PM · Rajan Singh</div>
+          </div>
+          <div style="font-size:16px;font-weight:700;color:var(--gold-dk);" id="bookPrice">₹800</div>
+        </div>
+
+        <button class="confirm-btn" onclick="confirmBooking()">
+          Confirm Appointment &nbsp; →
+        </button>
+        <div class="spacer"></div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="nav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn active" onclick="nav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('profile')"><i class="fa fa-user"></i><span>Profile</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 6 — ANALYTICS
+  ══════════════════════════════════ -->
+  <div id="s-analytics" class="screen hidden">
+    <div class="app-header">
+      <button class="hdr-btn" onclick="nav('home')"><i class="fa fa-arrow-left"></i></button>
+      <h1>Analytics</h1>
+      <button class="hdr-btn" onclick="showToast('Report downloaded!')"><i class="fa fa-download"></i></button>
+    </div>
+
+    <div class="page-body">
+      <div class="analytics-hero">
+        <div>
+          <h2>My Report</h2>
+          <p>January 2026 – June 2026</p>
+        </div>
+        <button class="export-btn" onclick="showToast('PDF report exported!')">
+          <i class="fa fa-file-export"></i> Export PDF
+        </button>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">✂️</div>
+          <div class="stat-val">14</div>
+          <div class="stat-lbl">Total Visits</div>
+          <div class="stat-trend up"><i class="fa fa-arrow-up"></i> +3 this quarter</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val">₹28.4K</div>
+          <div class="stat-lbl">Total Spent</div>
+          <div class="stat-trend up"><i class="fa fa-arrow-up"></i> +18% YoY</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val">4.9</div>
+          <div class="stat-lbl">Avg. Rating</div>
+          <div class="stat-trend flat">Loyal reviewer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎁</div>
+          <div class="stat-val">1,240</div>
+          <div class="stat-lbl">Loyalty Pts</div>
+          <div class="stat-trend up">Gold Tier ✦</div>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="chart-card">
+        <div class="chart-title">Visits per Month</div>
+        <div class="bar-chart" id="barChart">
+          <div class="bar-col"><div class="bar" style="height:40%;background:var(--cream-3);" data-val="2"></div><div class="bar-lbl">Jan</div></div>
+          <div class="bar-col"><div class="bar" style="height:55%;background:var(--cream-3);" data-val="3"></div><div class="bar-lbl">Feb</div></div>
+          <div class="bar-col"><div class="bar" style="height:75%;background:var(--gold-lt);" data-val="3"></div><div class="bar-lbl">Mar</div></div>
+          <div class="bar-col"><div class="bar" style="height:50%;background:var(--cream-3);" data-val="2"></div><div class="bar-lbl">Apr</div></div>
+          <div class="bar-col"><div class="bar" style="height:90%;background:var(--gold);" data-val="3"></div><div class="bar-lbl">May</div></div>
+          <div class="bar-col"><div class="bar" style="height:65%;background:var(--gold-lt);" data-val="1"></div><div class="bar-lbl">Jun</div></div>
+        </div>
+      </div>
+
+      <!-- Donut Chart -->
+      <div class="chart-card">
+        <div class="chart-title">Service Breakdown</div>
+        <div class="donut-wrap">
+          <div class="donut-svg-wrap">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#F2EBD9" stroke-width="14"/>
+              <!-- Haircut 40% -->
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#C8A951" stroke-width="14"
+                stroke-dasharray="95.2 144.5" stroke-dashoffset="-36" stroke-linecap="round"/>
+              <!-- Colour 28% -->
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#7EA886" stroke-width="14"
+                stroke-dasharray="66.6 173.1" stroke-dashoffset="-131.2" stroke-linecap="round"/>
+              <!-- Treatments 20% -->
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#C9837B" stroke-width="14"
+                stroke-dasharray="47.6 192.1" stroke-dashoffset="-197.8" stroke-linecap="round"/>
+              <!-- Other 12% -->
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#E8DCC8" stroke-width="14"
+                stroke-dasharray="28.5 211.2" stroke-dashoffset="-245.4" stroke-linecap="round"/>
+            </svg>
+            <div class="donut-center-text">
+              <div class="donut-num">14</div>
+              <div class="donut-sub">visits</div>
+            </div>
+          </div>
+          <div class="legend-list">
+            <div class="legend-row"><div class="leg-dot" style="background:#C8A951;"></div><span class="leg-lbl">Haircut & Style</span><span class="leg-pct">40%</span></div>
+            <div class="legend-row"><div class="leg-dot" style="background:#7EA886;"></div><span class="leg-lbl">Colour & Highlights</span><span class="leg-pct">28%</span></div>
+            <div class="legend-row"><div class="leg-dot" style="background:#C9837B;"></div><span class="leg-lbl">Treatments</span><span class="leg-pct">20%</span></div>
+            <div class="legend-row"><div class="leg-dot" style="background:#E8DCC8;border:1px solid #ccc;"></div><span class="leg-lbl">Other Services</span><span class="leg-pct">12%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div style="padding:0 16px;margin-bottom:8px;">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--ink);">Visit History</div>
+      </div>
+      <div class="history-list">
+        <div class="history-item">
+          <div class="hist-icon" style="background:rgba(200,169,81,.1);">✂️</div>
+          <div class="hist-info">
+            <div class="hist-svc">Feather-cut + Blowdry</div>
+            <div class="hist-meta">15 May 2026 · Rajan Singh · Indiranagar</div>
+            <div class="hist-stars">★★★★★</div>
+          </div>
+          <div class="hist-price">₹1,200</div>
+        </div>
+        <div class="history-item">
+          <div class="hist-icon" style="background:rgba(126,168,134,.1);">🎨</div>
+          <div class="hist-info">
+            <div class="hist-svc">Honey Balayage</div>
+            <div class="hist-meta">2 Apr 2026 · Asha Mehta · Koramangala</div>
+            <div class="hist-stars">★★★★★</div>
+          </div>
+          <div class="hist-price">₹3,200</div>
+        </div>
+        <div class="history-item">
+          <div class="hist-icon" style="background:rgba(201,131,123,.1);">💆</div>
+          <div class="hist-info">
+            <div class="hist-svc">Ayurvedic Scalp Treatment</div>
+            <div class="hist-meta">18 Mar 2026 · Nisha Kaur · Indiranagar</div>
+            <div class="hist-stars">★★★★★</div>
+          </div>
+          <div class="hist-price">₹1,500</div>
+        </div>
+        <div class="history-item">
+          <div class="hist-icon" style="background:rgba(200,169,81,.1);">✨</div>
+          <div class="hist-info">
+            <div class="hist-svc">Keratin Smoothening</div>
+            <div class="hist-meta">10 Feb 2026 · Vijay Patel · HSR Layout</div>
+            <div class="hist-stars">★★★★☆</div>
+          </div>
+          <div class="hist-price">₹4,500</div>
+        </div>
+        <div class="history-item">
+          <div class="hist-icon" style="background:rgba(122,158,201,.1);">🌊</div>
+          <div class="hist-info">
+            <div class="hist-svc">Beachy Waves Styling</div>
+            <div class="hist-meta">22 Jan 2026 · Rajan Singh · Indiranagar</div>
+            <div class="hist-stars">★★★★★</div>
+          </div>
+          <div class="hist-price">₹800</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="nav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn active" onclick="nav('analytics')"><i class="fa fa-chart-bar"></i><span>Analytics</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+  <!-- ══════════════════════════════════
+       SCREEN 7 — PROFILE
+  ══════════════════════════════════ -->
+  <div id="s-profile" class="screen hidden">
+    <div class="app-header">
+      <button class="hdr-btn" onclick="nav('home')"><i class="fa fa-arrow-left"></i></button>
+      <h1>My Profile</h1>
+      <button class="hdr-btn" onclick="showToast('Settings opened')"><i class="fa fa-cog"></i></button>
+    </div>
+
+    <div class="page-body">
+      <div class="profile-hero">
+        <div class="p-avatar">PS</div>
+        <div class="p-name">Priya Sharma</div>
+        <div class="p-since">Member since January 2024 · Bengaluru</div>
+        <div class="p-face-badge"><i class="fa fa-camera"></i> Oval Face · Wheatish Warm · Medium Hair</div>
+      </div>
+
+      <!-- Loyalty Card -->
+      <div class="loyalty-card">
+        <div class="loyalty-badge"><i class="fa fa-crown"></i> Loyalty Rewards — Gold Tier</div>
+        <div class="loyalty-pts-row">
+          <span class="l-pts">1,240</span>
+          <span class="l-unit">points</span>
+        </div>
+        <div class="l-bar-bg"><div class="l-bar-fill"></div></div>
+        <div class="l-next">760 pts to Platinum · Next reward: Free Blowdry at 1,500 pts</div>
+        <div class="l-perks">
+          <div class="l-perk"><div class="l-perk-icon">🎁</div><div class="l-perk-name">Birthday Offer</div></div>
+          <div class="l-perk"><div class="l-perk-icon">⚡</div><div class="l-perk-name">Priority Booking</div></div>
+          <div class="l-perk"><div class="l-perk-icon">💆</div><div class="l-perk-name">Free Treatment</div></div>
+        </div>
+      </div>
+
+      <!-- Menu -->
+      <div class="profile-menu">
+        <div class="menu-group">
+          <div class="menu-group-title">Account</div>
+          <div class="menu-item" onclick="showToast('Edit profile opened')">
+            <div class="menu-icon"><i class="fa fa-user-edit"></i></div>
+            <span class="menu-lbl">Edit Profile & Preferences</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('Notifications updated')">
+            <div class="menu-icon"><i class="fa fa-bell"></i></div>
+            <span class="menu-lbl">Notification Settings</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="nav('analytics')">
+            <div class="menu-icon"><i class="fa fa-file-alt"></i></div>
+            <span class="menu-lbl">Download Analytics Report</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-group-title">Style Profile</div>
+          <div class="menu-item" onclick="nav('scan')">
+            <div class="menu-icon"><i class="fa fa-camera"></i></div>
+            <span class="menu-lbl">Redo Face Scan</span>
+            <span class="menu-badge">AI</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Hair preferences saved')">
+            <div class="menu-icon"><i class="fa fa-magic"></i></div>
+            <span class="menu-lbl">Hair & Style Preferences</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('Language changed to हिंदी')">
+            <div class="menu-icon"><i class="fa fa-language"></i></div>
+            <span class="menu-lbl">Language — English / हिंदी</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+
+        <div class="menu-group">
+          <div class="menu-group-title">Support & Rewards</div>
+          <div class="menu-item" onclick="showToast('Salon chat opened')">
+            <div class="menu-icon"><i class="fa fa-comments"></i></div>
+            <span class="menu-lbl">Chat with Salon</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+          <div class="menu-item" onclick="showToast('Referral link copied! Earn 200 pts')">
+            <div class="menu-icon"><i class="fa fa-gift"></i></div>
+            <span class="menu-lbl">Refer a Friend — Earn 200 pts</span>
+            <span class="menu-badge">New</span>
+          </div>
+          <div class="menu-item" onclick="showToast('Feedback submitted. Thank you!')">
+            <div class="menu-icon"><i class="fa fa-star"></i></div>
+            <span class="menu-lbl">Rate Gentanjali</span>
+            <i class="fa fa-chevron-right menu-arrow"></i>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn" onclick="nav('home')"><i class="fa fa-home"></i><span>Home</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('scan')"><i class="fa fa-camera"></i><span>Scan</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('reco')"><i class="fa fa-magic"></i><span>Styles</span><div class="nav-pip"></div></button>
+      <button class="nav-btn" onclick="nav('book')"><i class="fa fa-calendar"></i><span>Book</span><div class="nav-pip"></div></button>
+      <button class="nav-btn active" onclick="nav('profile')"><i class="fa fa-user"></i><span>Profile</span><div class="nav-pip"></div></button>
+    </nav>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+const screens = ['home','scan','reco','book','analytics','profile'];
+let currentScreen = null;
+
+function splashEnter() {
+  document.getElementById('s-splash').classList.add('gone');
+  setTimeout(() => showScreen('home'), 150);
+}
+
+function showScreen(id) {
+  if (currentScreen === id) return;
+  const prev = currentScreen;
+  currentScreen = id;
+  screens.forEach(s => {
+    const el = document.getElementById('s-' + s);
+    if (s === id) {
+      el.classList.remove('hidden','leaving');
+      el.classList.add('active');
+    } else if (s === prev) {
+      el.classList.remove('active');
+      el.classList.add('leaving');
+      setTimeout(() => { el.classList.remove('leaving'); el.classList.add('hidden'); }, 380);
+    } else {
+      el.classList.remove('active','leaving');
+      el.classList.add('hidden');
+    }
+  });
+  // Scroll to top
+  const pb = document.querySelector('#s-' + id + ' .page-body');
+  if (pb) pb.scrollTop = 0;
+}
+
+function nav(id) { showScreen(id); }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ═══════════════════════════════════════
+   FACE SCAN — REAL CAMERA + FACE-API.JS
+═══════════════════════════════════════ */
+let camStream       = null;
+let faceApiLoaded   = false;
+let faceDetectLoop  = null;
+let faceFoundFrames = 0;
+let analysing       = false;
+
+/* ── Load face-api.js from CDN ── */
+function loadFaceApi() {
+  return new Promise((resolve, reject) => {
+    if (window.faceapi) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/face-api.js/0.22.2/face-api.min.js';
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+/* ── Load tiny models from jsDelivr ── */
+async function loadModels() {
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),
+  ]);
+}
+
+/* ── Open camera ── */
+async function initCamera() {
+  document.getElementById('permDenied').style.display = 'none';
+  document.getElementById('scanIdle').style.display   = 'none';
+  document.getElementById('scanLive').style.display   = 'flex';
+  document.getElementById('lStep1').classList.add('done');
+  setLiveProg(5, 'Loading AI face model…');
+
+  try {
+    /* 1. start camera */
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    const video = document.getElementById('camVideo');
+    video.srcObject = camStream;
+    await video.play();
+
+    /* 2. size overlay canvas to match video */
+    video.addEventListener('loadedmetadata', () => {
+      const c = document.getElementById('camCanvas');
+      c.width  = video.videoWidth;
+      c.height = video.videoHeight;
+    });
+
+    setLiveProg(20, 'Loading AI model…');
+
+    /* 3. load face-api */
+    await loadFaceApi();
+    await loadModels();
+    faceApiLoaded = true;
+    setLiveProg(40, 'AI ready — align your face in the oval…');
+    document.getElementById('modelStatus').textContent = '✅ AI model ready';
+
+    /* 4. start detection loop */
+    startDetectionLoop();
+
+  } catch(err) {
+    console.error('Camera/model error:', err);
+    document.getElementById('scanIdle').style.display = 'block';
+    document.getElementById('scanLive').style.display = 'none';
+    document.getElementById('permDenied').style.display = 'block';
+    if (camStream) { camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
+  }
+}
+
+/* ── Continuous detection loop ── */
+function startDetectionLoop() {
+  const video   = document.getElementById('camVideo');
+  const canvas  = document.getElementById('camCanvas');
+  const ctx     = canvas.getContext('2d');
+  const badge   = document.getElementById('faceFoundBadge');
+  const laser   = document.getElementById('scanLaser');
+  const oval    = document.getElementById('faceOvalGuide');
+
+  async function detectFrame() {
+    if (!camStream || analysing) return;
+    try {
+      const det = await faceapi
+        .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize:224, scoreThreshold:0.4 }))
+        .withFaceLandmarks(true);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (det) {
+        faceFoundFrames = Math.min(faceFoundFrames + 1, 20);
+        badge.style.display = 'block';
+        laser.style.display = 'block';
+        oval.style.borderColor  = 'rgba(200,169,81,0.9)';
+        oval.style.borderStyle  = 'solid';
+
+        /* Draw landmark dots */
+        const pts = det.landmarks.positions;
+        ctx.fillStyle = 'rgba(200,169,81,0.7)';
+        pts.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2, 0, Math.PI*2);
+          ctx.fill();
+        });
+
+        /* Draw face box */
+        const b = det.detection.box;
+        ctx.strokeStyle = 'rgba(200,169,81,0.5)';
+        ctx.lineWidth   = 1.5;
+        ctx.strokeRect(b.x, b.y, b.width, b.height);
+
+        if (faceFoundFrames >= 8) {
+          setLiveProg(70, '✓ Face locked — tap Capture & Analyse');
+          document.getElementById('lStep2').classList.add('done');
+        }
+      } else {
+        faceFoundFrames = Math.max(faceFoundFrames - 2, 0);
+        badge.style.display  = 'none';
+        laser.style.display  = 'none';
+        oval.style.borderColor = 'rgba(200,169,81,0.4)';
+        oval.style.borderStyle = 'dashed';
+        setLiveProg(40, 'Align your face in the oval…');
+      }
+    } catch(e) { /* detection frame skip */ }
+    faceDetectLoop = requestAnimationFrame(detectFrame);
+  }
+  faceDetectLoop = requestAnimationFrame(detectFrame);
+}
+
+/* ── Capture & analyse ── */
+async function captureFace() {
+  if (analysing) return;
+  analysing = true;
+  cancelAnimationFrame(faceDetectLoop);
+
+  const video  = document.getElementById('camVideo');
+  const capCvs = document.getElementById('captureCanvas');
+  capCvs.width  = video.videoWidth;
+  capCvs.height = video.videoHeight;
+  const capCtx  = capCvs.getContext('2d');
+  capCtx.drawImage(video, 0, 0);
+
+  setLiveProg(75, '🔬 Detecting facial landmarks…');
+  document.getElementById('lStep3').classList.add('done');
+
+  try {
+    const det = await faceapi
+      .detectSingleFace(capCvs, new faceapi.TinyFaceDetectorOptions({ inputSize:320, scoreThreshold:0.35 }))
+      .withFaceLandmarks(true);
+
+    if (!det) {
+      showToast('No face found — please try again');
+      analysing = false;
+      startDetectionLoop();
+      return;
+    }
+
+    setLiveProg(90, '🤖 Running AI analysis…');
+    await new Promise(r => setTimeout(r, 600));
+
+    /* ── Landmark-based measurements ── */
+    const lm    = det.landmarks.positions;
+    const box   = det.detection.box;
+
+    /* Jaw width (pts 0–16) */
+    const jawL  = lm[0],  jawR  = lm[16];
+    const jawW  = Math.abs(jawR.x - jawL.x);
+
+    /* Cheekbone width (pts 1 & 15) */
+    const chkL  = lm[1],  chkR  = lm[15];
+    const chkW  = Math.abs(chkR.x - chkL.x);
+
+    /* Forehead approx (pts 19-24, eyebrow tops) */
+    const browL = lm[19], browR = lm[24];
+    const foreW = Math.abs(browR.x - browL.x) * 1.35;
+
+    /* Face height: chin (pt8) to top of brow (pt19) */
+    const chin  = lm[8];
+    const faceH = Math.abs(chin.y - browL.y);
+
+    /* Classify face shape */
+    const ratio = faceH / chkW;
+    let shape, shapeDesc, shapeChips;
+    if (ratio > 1.55) {
+      shape = 'Oblong'; shapeDesc = 'Longer face — width & length balanced with volume';
+      shapeChips = ['Oblong','Add width at temples','Avoid straight fringes'];
+    } else if (jawW / chkW > 0.92) {
+      shape = 'Square'; shapeDesc = 'Strong jaw & wide forehead — great for soft styles';
+      shapeChips = ['Square','Defined Jaw','Broad Forehead'];
+    } else if (jawW / chkW < 0.75) {
+      shape = 'Heart'; shapeDesc = 'Wider forehead tapering to a narrow chin';
+      shapeChips = ['Heart','Wider at top','Narrow chin'];
+    } else if (ratio < 1.2) {
+      shape = 'Round'; shapeDesc = 'Soft curves with similar width and height';
+      shapeChips = ['Round','Soft Features','Balanced Curves'];
+    } else if (Math.abs(foreW - chkW) / chkW < 0.1 && Math.abs(chkW - jawW) / chkW < 0.15) {
+      shape = 'Diamond'; shapeDesc = 'Narrow forehead and jaw, wide cheekbones';
+      shapeChips = ['Diamond','High Cheekbones','Narrow jaw'];
+    } else {
+      shape = 'Oval'; shapeDesc = 'Most versatile — balanced proportions, suits all styles';
+      shapeChips = ['Oval','Balanced','Suits all cuts'];
+    }
+
+    /* ── Hair length via bottom-of-video pixel coverage ── */
+    const imgData = capCtx.getImageData(0, 0, capCvs.width, capCvs.height);
+    const hairLength = estimateHairLength(imgData, capCvs, box);
+
+    /* ── Skin tone via cheek pixel sampling ── */
+    const skinTone = sampleSkinTone(capCtx, lm);
+
+    /* ── Build result snapshot ── */
+    const snap = document.getElementById('resultSnapshot');
+    snap.width  = Math.min(capCvs.width, 320);
+    snap.height = Math.round(snap.width * (capCvs.height / capCvs.width));
+    snap.getContext('2d').drawImage(capCvs, 0, 0, snap.width, snap.height);
+    snap.style.display = 'block';
+
+    /* ── Stop camera ── */
+    stopCamera();
+    setLiveProg(100, 'Analysis complete!');
+
+    /* ── Populate results ── */
+    populateResults(shape, shapeDesc, shapeChips, hairLength, skinTone);
+
+    /* ── Show results ── */
+    document.getElementById('scanLive').style.display = 'none';
+    document.getElementById('scanResults').classList.add('show');
+    document.getElementById('scanPageBody').scrollTop = 0;
+    showToast('Scan complete — ' + shape + ' face detected!');
+
+  } catch(err) {
+    console.error('Analysis error:', err);
+    showToast('Analysis failed — please try again');
+    analysing = false;
+    startDetectionLoop();
+  }
+}
+
+/* ── Estimate hair length by dark-pixel coverage above face box ── */
+function estimateHairLength(imgData, canvas, box) {
+  const W = canvas.width, H = canvas.height;
+  const data = imgData.data;
+  /* Sample a band from top of canvas to top of face box */
+  const topY = Math.max(0, Math.floor(box.y) - 10);
+  let darkPixels = 0, total = 0;
+  for (let y = 0; y < topY; y++) {
+    for (let x = Math.floor(box.x); x < Math.floor(box.x + box.width); x++) {
+      const i = (y * W + x) * 4;
+      const brightness = (data[i] + data[i+1] + data[i+2]) / 3;
+      if (brightness < 100) darkPixels++;
+      total++;
+    }
+  }
+  const ratio = total > 0 ? darkPixels / total : 0;
+  const hairZone = topY / H;
+  if (hairZone < 0.05 || ratio < 0.1) return { label:'Short', sub:'~2–4 inches · above ears', chips:['Short','Pixie range','Volume at top'], tips:'great for bold cuts' };
+  if (hairZone < 0.15 || ratio < 0.25) return { label:'Chin-length', sub:'~5–6 inches · bob range', chips:['Chin-length','Bob range','Structured cuts'], tips:'perfect for sharp bobs' };
+  if (hairZone < 0.28) return { label:'Medium', sub:'~8–12 inches · shoulder length', chips:['Medium','Shoulder-length','Layered cuts'], tips:'ideal for layered styles and balayage' };
+  return { label:'Long', sub:'~14 + inches · chest length', chips:['Long','Chest length','Flowing styles'], tips:'stunning for cascading layers and colour work' };
+}
+
+/* ── Sample skin tone from cheek landmarks ── */
+function sampleSkinTone(ctx, lm) {
+  /* Sample from both cheek areas — landmarks 2 (L cheek) & 14 (R cheek) */
+  const samples = [lm[2], lm[14], lm[28], lm[33]];
+  let rSum=0, gSum=0, bSum=0, count=0;
+  samples.forEach(pt => {
+    const px = ctx.getImageData(Math.round(pt.x), Math.round(pt.y), 4, 4).data;
+    for (let i=0;i<px.length;i+=4){ rSum+=px[i]; gSum+=px[i+1]; bSum+=px[i+2]; count++; }
+  });
+  const r = rSum/count, g = gSum/count, b = bSum/count;
+  const warmth = r - b;
+  const brightness = (r + g + b) / 3;
+
+  let tone, desc, swatches;
+  if (brightness > 200) {
+    tone = 'Fair / Light'; desc = 'Cool-to-neutral undertone · ash palette suits well';
+    swatches = [['#C8A87A','Ash Blonde'],['#8B6914','Golden Brown'],['#4A3728','Dark Chestnut'],['#2C1A0E','Espresso']];
+  } else if (brightness > 160) {
+    tone = 'Wheatish Warm'; desc = 'Golden warm undertone · caramel & honey tones recommended';
+    swatches = [['#C8924A','Caramel'],['#D4A855','Honey'],['#7B4A2D','Chestnut'],['#4A2C1A','Dark Mocha']];
+  } else if (brightness > 110) {
+    tone = 'Medium / Dusky'; desc = 'Rich warm undertone · copper & mahogany tones shine';
+    swatches = [['#B8622A','Copper'],['#8B4513','Mahogany'],['#6B3A2A','Auburn'],['#3C1F10','Dark Espresso']];
+  } else {
+    tone = 'Deep / Dark'; desc = 'Deep rich undertone · bold highlights create stunning contrast';
+    swatches = [['#C8A951','Gold Highlights'],['#C87B3B','Bronze'],['#8B2500','Burgundy'],['#1A0A00','Jet Black']];
+  }
+  return { tone, desc, swatches };
+}
+
+/* ── Populate result cards ── */
+function populateResults(shape, shapeDesc, shapeChips, hair, skin) {
+  document.getElementById('rFaceShape').textContent = 'Face Shape — ' + shape;
+  document.getElementById('rFaceDesc').textContent  = shapeDesc;
+  const fc = document.getElementById('rFaceChips');
+  fc.innerHTML = shapeChips.map((c,i)=>`<span class="chip${i===0?' sel':''}">${c}</span>`).join('');
+
+  document.getElementById('rHairLen').textContent  = 'Hair Length — ' + hair.label;
+  document.getElementById('rHairDesc').textContent = hair.sub;
+  const hc = document.getElementById('rHairChips');
+  hc.innerHTML = hair.chips.map((c,i)=>`<span class="chip${i===0?' sel':''}">${c}</span>`).join('');
+
+  document.getElementById('rSkinTone').textContent = 'Skin Tone — ' + skin.tone;
+  document.getElementById('rSkinDesc').textContent = skin.desc;
+  const swatchEl = document.getElementById('rHairColours');
+  swatchEl.innerHTML = skin.swatches.map((s,i)=>
+    `<div class="colour-swatch${i===0?' sel':''}" style="background:${s[0]};">${s[1]}</div>`
+  ).join('');
+
+  document.getElementById('rInsight').textContent =
+    `Your ${shape.toLowerCase()} face shape and ${hair.label.toLowerCase()} hair are ${hair.tips}. ` +
+    `With your ${skin.tone.toLowerCase()} skin tone, ${skin.swatches[0][1].toLowerCase()} and ` +
+    `${skin.swatches[1][1].toLowerCase()} tones will complement you beautifully. ` +
+    `We've matched ${shape === 'Oval' ? '6' : '4'}+ styles with high confidence.`;
+}
+
+/* ── Helpers ── */
+function setLiveProg(pct, msg) {
+  const f = document.getElementById('liveScanFill');
+  const s = document.getElementById('liveScanStatus');
+  if (f) f.style.width = pct + '%';
+  if (s) s.textContent = msg;
+}
+
+function stopCamera() {
+  if (faceDetectLoop) { cancelAnimationFrame(faceDetectLoop); faceDetectLoop = null; }
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  faceFoundFrames = 0; analysing = false;
+}
+
+function stopCameraAndNav(screen) {
+  stopCamera();
+  nav(screen);
+}
+
+function resetScan() {
+  stopCamera();
+  analysing = false;
+  faceFoundFrames = 0;
+  document.getElementById('scanResults').classList.remove('show');
+  document.getElementById('scanResults').style.display = 'none';
+  document.getElementById('scanResults').style.display = '';
+  document.getElementById('resultSnapshot').style.display = 'none';
+  document.getElementById('scanLive').style.display = 'none';
+  document.getElementById('scanIdle').style.display  = 'block';
+  document.getElementById('permDenied').style.display = 'none';
+  ['lStep1','lStep2','lStep3'].forEach(id => document.getElementById(id).classList.remove('done'));
+  setLiveProg(0,'Waiting for face…');
+  document.getElementById('scanPageBody').scrollTop = 0;
+}
+
+/* ═══════════════════════════════════════
+   RECOMMENDATIONS FILTER
+═══════════════════════════════════════ */
+function filterReco(btn, cat) {
+  document.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#recoList .reco-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+/* ═══════════════════════════════════════
+   BOOKING STATE
+═══════════════════════════════════════ */
+let bookState = {
+  svc: 'Haircut + Styling',
+  price: '₹800',
+  stylist: 'Rajan Singh',
+  day: 'June 10',
+  time: '3:00 PM'
+};
+
+function updateBookSummary() {
+  document.getElementById('bookSummary').textContent =
+    `${bookState.svc.split(' ')[0]} · ${bookState.day} · ${bookState.time} · ${bookState.stylist}`;
+  document.getElementById('bookPrice').textContent = bookState.price;
+}
+
+function selectSvc(el, name, price) {
+  document.querySelectorAll('.service-card').forEach(c => {
+    c.classList.remove('sel');
+    c.querySelector('.svc-check').innerHTML = '';
+  });
+  el.classList.add('sel');
+  el.querySelector('.svc-check').innerHTML = '<i class="fa fa-check"></i>';
+  bookState.svc = name; bookState.price = price;
+  updateBookSummary();
+}
+
+function selectSty(el, name) {
+  document.querySelectorAll('.stylist-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  bookState.stylist = name;
+  updateBookSummary();
+}
+
+function pickDay(el, label) {
+  if (el.classList.contains('off') || el.classList.contains('past')) return;
+  document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('sel'));
+  el.classList.add('sel');
+  bookState.day = label;
+  updateBookSummary();
+}
+
+function pickTime(el, label) {
+  if (el.classList.contains('busy')) return;
+  document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('sel'));
+  el.classList.add('sel');
+  bookState.time = label;
+  updateBookSummary();
+}
+
+function confirmBooking() {
+  document.getElementById('s-svc').textContent = bookState.svc;
+  document.getElementById('s-sty').textContent = bookState.stylist;
+  document.getElementById('s-dt').textContent  = bookState.day + ' · ' + bookState.time;
+  document.getElementById('s-amt').textContent  = bookState.price;
+  document.getElementById('success-overlay').classList.add('show');
+}
+
+function dismissSuccess() {
+  document.getElementById('success-overlay').classList.remove('show');
+  nav('home');
+}
+</script>
+</body>
+</html>
